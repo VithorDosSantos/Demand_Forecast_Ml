@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+
+  # ── FastAPI serving ──────────────────────────────────────────────────
+  api:
+    build: .
+    container_name: demand-forecast-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./reports:/app/reports
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── MLflow tracking server ───────────────────────────────────────────
+  mlflow:
+    image: python:3.11-slim
+    container_name: demand-forecast-mlflow
+    command: >
+      bash -c "pip install mlflow -q &&
+               mlflow server --host 0.0.0.0 --port 5000
+               --backend-store-uri sqlite:///mlflow.db
+               --default-artifact-root /mlflow/artifacts"
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    restart: unless-stopped
+
+  # ── Streamlit dashboard ──────────────────────────────────────────────
+  dashboard:
+    build: .
+    container_name: demand-forecast-dashboard
+    command: streamlit run src/monitoring/dashboard.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - api
+      - mlflow
+    restart: unless-stopped
+
+volumes:
+  mlflow_data:

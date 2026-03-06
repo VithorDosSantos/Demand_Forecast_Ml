@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Data & models (large files)
+data/raw/
+data/processed/
+models/*.pkl
+models/backups/
+reports/drift/*.html
+
+# MLflow
+mlruns/
+mlflow.db
+
+# Notebooks output
+notebooks/.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Env
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+
+m5-forecasting-accuracy/
